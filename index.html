@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Magical Song For You ✨</title>
+
+    <!-- Elegant & Cute Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================================================
+           1. CORE AESTHETICS & PASTEL THEME
+           ========================================================================== */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%);
+            --glass-bg: rgba(255, 255, 255, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --text-main: #4a4a4a;
+            --highlight-color: #ff758c;
+            --highlight-glow: rgba(255, 117, 140, 0.6);
+            --font-lyrics: 'Nunito', sans-serif;
+            --font-signature: 'Caveat', cursive;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            font-family: var(--font-lyrics);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 40px 20px;
+        }
+
+        /* Glassmorphism Utility */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        /* Magical Particle Canvas */
+        #particle-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* ==========================================================================
+           2. SECTION 1: THE MAGICAL ALBUM ART
+           ========================================================================== */
+        .album-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 40px;
+            z-index: 10;
+        }
+
+        .album-wrapper {
+            position: relative;
+            width: 250px;
+            height: 250px;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.5), 0 10px 40px rgba(0,0,0,0.1);
+            transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            animation: breathe 4s infinite alternate;
+        }
+
+        /* When playing, the album shrinks, becomes circular, and spins */
+        .album-wrapper.playing {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            animation: spin 6s linear infinite;
+            box-shadow: 0 0 40px var(--highlight-glow);
+        }
+
+        .album-art {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: inherit;
+            pointer-events: none;
+        }
+
+        .play-button {
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(5px);
+            border: 2px solid white;
+            transition: opacity 0.5s ease, transform 0.3s ease;
+        }
+
+        .play-button::after {
+            content: '';
+            width: 0; 
+            height: 0; 
+            border-top: 12px solid transparent;
+            border-bottom: 12px solid transparent;
+            border-left: 20px solid var(--highlight-color);
+            margin-left: 6px;
+        }
+
+        .album-wrapper:hover .play-button {
+            transform: scale(1.1);
+        }
+
+        /* Hide play button when music starts */
+        .album-wrapper.playing .play-button {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .instruction-text {
+            margin-top: 20px;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            letter-spacing: 1px;
+            transition: opacity 0.5s ease;
+        }
+
+        /* ==========================================================================
+           3. SECTION 2: THE GOD-LEVEL LYRIC SYNC ENGINE
+           ========================================================================== */
+        .lyrics-window {
+            width: 100%;
+            max-width: 600px;
+            height: 350px;
+            border-radius: 30px;
+            position: relative;
+            overflow: hidden; /* CRITICAL: Hides lyrics outside the box */
+            padding: 0 20px;
+            z-index: 10;
+        }
+
+        /* Fading edges inside the lyric window for a magical look */
+        .lyrics-window::before, .lyrics-window::after {
+            content: '';
+            position: absolute;
+            left: 0; width: 100%; height: 60px;
+            z-index: 5;
+            pointer-events: none;
+        }
+        .lyrics-window::before {
+            top: 0;
+            background: linear-gradient(to bottom, var(--glass-bg), transparent);
+        }
+        .lyrics-window::after {
+            bottom: 0;
+            background: linear-gradient(to top, var(--glass-bg), transparent);
+        }
+
+        .lyrics-scroller {
+            position: absolute;
+            top: 0; left: 0; width: 100%;
+            padding: 50% 20px; /* Pads the top and bottom so first/last lyrics can center */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            /* The secret to Apple Music's buttery smooth scroll */
+            transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .lyric-line {
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: 700;
+            padding: 15px 0;
+            color: rgba(255, 255, 255, 0.6);
+            transition: all 0.5s ease;
+            transform: scale(0.9);
+            filter: blur(1px);
+            width: 100%;
+        }
+
+        /* The Active Lyric Styling */
+        .lyric-line.active {
+            color: #ffffff;
+            font-size: 1.8rem;
+            font-weight: 900;
+            transform: scale(1);
+            filter: blur(0px);
+            text-shadow: 0 0 15px var(--highlight-glow), 0 0 30px var(--highlight-color);
+        }
+
+        /* ==========================================================================
+           4. SECTION 3: THE MAGICAL OUTRO
+           ========================================================================== */
+        .outro-section {
+            margin-top: 50px;
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .outro-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #fff;
+            font-weight: 700;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .signature {
+            display: block;
+            margin-top: 20px;
+            font-family: var(--font-signature);
+            font-size: 2.5rem;
+            color: var(--highlight-color);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+        }
+
+        /* ==========================================================================
+           5. ANIMATIONS & MOBILE RESPONSIVENESS
+           ========================================================================== */
+        @keyframes breathe {
+            0% { transform: translateY(0px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+            100% { transform: translateY(-10px); box-shadow: 0 15px 30px rgba(255, 117, 140, 0.3); }
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 600px) {
+            .album-wrapper { width: 200px; height: 200px; }
+            .album-wrapper.playing { width: 180px; height: 180px; }
+            .lyrics-window { height: 300px; }
+            .lyric-line.active { font-size: 1.5rem; }
+            .lyric-line { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- MAGICAL BACKGROUND PARTICLES -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- 
+      AUDIO ELEMENT: 
+      Replace 'YOUR_SONG_FILE.mp3' with your actual audio file name.
+    -->
+    <audio id="myAudio" src="C:\Users\Lokesh\Coding\sorry-sonal\sorry-sonal.mp3.mpeg"></audio>
+
+    <!-- SECTION 1: ALBUM ART -->
+    <div class="album-section">
+        <div class="album-wrapper" id="album-container">
+            <!-- Replace this URL with an image of her, you two, or a manhwa cover! -->
+            <img class="album-art" src="C:\Users\Lokesh\Coding\sorry-sonal\im-sorry-cat.jpg" alt="Album Art">
+            <div class="play-button"></div>
+        </div>
+        <p class="instruction-text" id="instruction">Tap to play our song ✨</p>
+    </div>
+
+    <!-- SECTION 2: LYRICS WINDOW -->
+    <div class="lyrics-window glass">
+        <div class="lyrics-scroller" id="lyrics-scroller">
+            <!-- Lyrics will be dynamically injected here by Javascript -->
+        </div>
+    </div>
+
+   
+
+    <!-- ==========================================================================
+         JAVASCRIPT LOGIC
+         ========================================================================== -->
+    <script>
+        /* 
+           =============================================================================
+           HOW TO ADD YOUR LYRICS:
+           1. Play your song on your computer.
+           2. Look at the exact second a line of the song starts.
+           3. Enter that time in seconds. (e.g., 1 minute 15 seconds = 75)
+           4. Enter the text. 
+           Leave the 0 time as the intro/instrumental so the page looks good on load!
+           =============================================================================
+        */
+        const lyricsData = [
+            { time: 0, text: "(Maan jaa yaar please 🥺🙏)" },
+            { time: 2.4, text: "Tu baat kare ya na mujhse" },
+            { time: 7.4, text: "Chahe aankhon ka pegaam na le" },
+            { time: 12.3, text: "Par ye mat kehna are o pagle" },
+            { time: 17.1, text: "Mujhe dekh na tu, mera naam na le" },
+            { time: 22.8, text: "Tujhse mera deen dharam hai" },
+            { time: 24.9, text: "Mujhse teri khudai" },
+            { time: 27.1, text: "Tujhse mera deen dharam hai" },
+            { time: 30, text: "Mujhse teri khudai " },
+            { time: 32.4, text: "Tu bole toh ban jaaun" },
+            { time: 34.6, text: "Main Bulleh Shah saudai" },
+            { time: 36.9, text: "Main bhi naachun.." },
+            { time: 39, text: "Main bhi naachun manau sohne yaar ko" },
+            { time: 43.3, text: "Chalun main teri raah bulleya" },
+            { time: 49.5, text: "Main bhi naachun rijhaun sohne yaar ko" },
+            { time: 53.5, text: "Karun na parwah Bulleya" }
+            // Add as many lines as you want following this format!
+        ];
+
+        // --- DOM Elements ---
+        const audio = document.getElementById('myAudio');
+        const albumContainer = document.getElementById('album-container');
+        const instructionText = document.getElementById('instruction');
+        const lyricsScroller = document.getElementById('lyrics-scroller');
+        
+        let isPlaying = false;
+        let activeIndex = -1;
+
+        // --- 1. POPULATE LYRICS INTO THE HTML ---
+        function initLyrics() {
+            lyricsData.forEach((lyric, index) => {
+                const line = document.createElement('div');
+                line.classList.add('lyric-line');
+                line.id = `lyric-${index}`;
+                line.innerText = lyric.text;
+                lyricsScroller.appendChild(line);
+            });
+        }
+        initLyrics();
+
+        // --- 2. PLAY/PAUSE LOGIC ---
+        albumContainer.addEventListener('click', () => {
+            if (!isPlaying) {
+                audio.play();
+                albumContainer.classList.add('playing');
+                instructionText.style.opacity = '0';
+                isPlaying = true;
+            } else {
+                audio.pause();
+                albumContainer.classList.remove('playing');
+                instructionText.style.opacity = '1';
+                instructionText.innerText = 'Paused. Tap to resume 🎧';
+                isPlaying = false;
+            }
+        });
+
+        // --- 3. GOD-LEVEL LYRIC SYNC & SMOOTH SCROLL ENGINE ---
+        audio.addEventListener('timeupdate', () => {
+            const currentTime = audio.currentTime;
+
+            // Find the index of the lyric that should currently be active
+            // It finds the LAST lyric in the array whose time is less than or equal to current time
+            let newActiveIndex = -1;
+            for (let i = 0; i < lyricsData.length; i++) {
+                if (currentTime >= lyricsData[i].time) {
+                    newActiveIndex = i;
+                } else {
+                    break; // Stop loop once we find a lyric in the future
+                }
+            }
+
+            // If the active lyric has changed, update the UI
+            if (newActiveIndex !== activeIndex && newActiveIndex !== -1) {
+                // Remove active class from old lyric
+                if (activeIndex !== -1) {
+                    const oldActiveElement = document.getElementById(`lyric-${activeIndex}`);
+                    if (oldActiveElement) oldActiveElement.classList.remove('active');
+                }
+
+                // Add active class to new lyric
+                const newActiveElement = document.getElementById(`lyric-${newActiveIndex}`);
+                if (newActiveElement) {
+                    newActiveElement.classList.add('active');
+
+                    // --- THE SMOOTH SCROLL MATH ---
+                    // Calculate exactly how far to push the container UP so the active lyric is in the direct center
+                    const windowCenter = 350 / 2; // Half the height of .lyrics-window
+                    const elementOffset = newActiveElement.offsetTop;
+                    const elementHalfHeight = newActiveElement.clientHeight / 2;
+                    
+                    // We translate negative Y to push the container up
+                    const translateY = windowCenter - (elementOffset + elementHalfHeight);
+                    lyricsScroller.style.transform = `translateY(${translateY}px)`;
+                }
+
+                activeIndex = newActiveIndex;
+            }
+        });
+
+        // --- 4. MAGICAL BACKGROUND PARTICLES (CHERRY BLOSSOMS/STARDUST) ---
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 3 + 1;
+                this.speedY = Math.random() * 1 + 0.5;
+                this.speedX = Math.random() * 1 - 0.5;
+                this.opacity = Math.random() * 0.5 + 0.2;
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                // If it floats off screen, reset to top
+                if (this.y > canvas.height) {
+                    this.y = -10;
+                    this.x = Math.random() * canvas.width;
+                }
+                this.draw();
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = "rgba(255, 255, 255, 0.8)";
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 50; i++) {
+            particles.push(new Particle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => p.update());
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+    </script>
+</body>
+</html>
